@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reclamo de Mercadería — Distribuidora Arcor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0F2A4A; --teal: #0D9488; --teal-lt: #CCFBF1;
+    --white: #FFFFFF; --off: #F0F4F8; --gray: #64748B;
+    --gray-lt: #E2E8F0; --text: #1E293B; --coral: #E11D48;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--off); min-height: 100vh; color: var(--text); padding: 0 0 60px; }
+  .header { background: var(--navy); padding: 28px 24px 22px; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--teal); }
+  .header-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .header-dot { width: 36px; height: 36px; background: var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .header-brand { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--teal); }
+  .header h1 { font-size: 26px; font-weight: 600; color: var(--white); line-height: 1.2; }
+  .header p { font-size: 13px; color: #94A3B8; margin-top: 6px; }
+  .progress-wrap { background: var(--white); padding: 14px 20px; border-bottom: 1px solid var(--gray-lt); position: sticky; top: 0; z-index: 10; }
+  .progress-label { font-size: 12px; color: var(--gray); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 4px; background: var(--gray-lt); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--teal); border-radius: 2px; width: 0%; transition: width 0.4s ease; }
+  .container { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+  .steps { display: flex; align-items: center; padding: 20px 0 4px; overflow-x: auto; scrollbar-width: none; }
+  .step-item { display: flex; align-items: center; flex-shrink: 0; }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--gray-lt); color: var(--gray); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+  .step-dot.active { background: var(--teal); color: #fff; }
+  .step-dot.done { background: var(--teal); color: #fff; }
+  .step-line { width: 24px; height: 2px; background: var(--gray-lt); transition: background 0.3s; flex-shrink: 0; }
+  .step-line.done { background: var(--teal); }
+  .card { background: var(--white); border-radius: 14px; padding: 24px 20px; margin-top: 16px; border: 1px solid var(--gray-lt); display: none; animation: fadeUp 0.3s ease; }
+  .card.active { display: block; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .card-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+  .card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .card-title { font-size: 17px; font-weight: 600; color: var(--navy); }
+  .card-sub { font-size: 13px; color: var(--gray); margin-top: 3px; }
+  .tipo-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .tipo-btn { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid var(--gray-lt); border-radius: 10px; background: var(--white); cursor: pointer; transition: all 0.2s; text-align: left; font-family: 'DM Sans', sans-serif; }
+  .tipo-btn:hover { border-color: var(--teal); background: var(--teal-lt); }
+  .tipo-btn.selected { border-color: var(--teal); background: var(--teal-lt); }
+  .tipo-emoji { font-size: 22px; }
+  .tipo-label { font-size: 15px; font-weight: 500; color: var(--navy); }
+  .tipo-desc { font-size: 12px; color: var(--gray); margin-top: 1px; }
+  .field { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 6px; }
+  label span.req { color: var(--coral); margin-left: 2px; }
+  label .hint { font-weight: 400; color: var(--gray); font-size: 12px; margin-left: 4px; }
+  input[type="text"], textarea { width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-lt); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--white); transition: border-color 0.2s; outline: none; }
+  input:focus, textarea:focus { border-color: var(--teal); }
+  textarea { resize: vertical; min-height: 90px; }
+  .upload-area { border: 2px dashed var(--gray-lt); border-radius: 10px; padding: 22px 16px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; background: var(--off); }
+  .upload-area:hover { border-color: var(--teal); background: var(--teal-lt); }
+  .upload-area.has-file { border-color: var(--teal); background: var(--teal-lt); border-style: solid; }
+  .upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 28px; margin-bottom: 6px; }
+  .upload-label { font-size: 14px; font-weight: 500; color: var(--navy); }
+  .upload-sub { font-size: 12px; color: var(--gray); margin-top: 3px; }
+  .upload-name { font-size: 13px; color: var(--teal); font-weight: 500; margin-top: 6px; display: none; }
+  .why-badge { background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #166534; margin-top: 10px; display: flex; gap: 8px; align-items: flex-start; }
+  .why-badge::before { content: 'ℹ️'; flex-shrink: 0; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; }
+  .btn-back { padding: 11px 20px; border: 1.5px solid var(--gray-lt); border-radius: 8px; background: transparent; color: var(--gray); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+  .btn-back:hover { border-color: var(--navy); color: var(--navy); }
+  .btn-next { flex: 1; padding: 12px 20px; border: none; border-radius: 8px; background: var(--teal); color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-next:hover { background: #0F766E; }
+  .btn-next:disabled { background: var(--gray); cursor: not-allowed; }
+  .btn-submit { flex: 1; padding: 13px 20px; border: none; border-radius: 8px; background: var(--navy); color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-submit:hover { background: #1E3A5F; }
+  .btn-submit:disabled { background: var(--gray); cursor: not-allowed; }
+  .sending-overlay { display: none; position: fixed; inset: 0; background: rgba(15,42,74,0.85); z-index: 100; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+  .sending-overlay.active { display: flex; }
+  .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.2); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sending-text { color: var(--white); font-size: 16px; font-weight: 500; }
+  .success { background: var(--white); border-radius: 14px; padding: 40px 24px; margin-top: 16px; text-align: center; border: 1px solid var(--gray-lt); display: none; }
+  .success.active { display: block; animation: fadeUp 0.4s ease; }
+  .success-icon { font-size: 54px; margin-bottom: 16px; }
+  .success h2 { font-size: 22px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .success p { font-size: 14px; color: var(--gray); line-height: 1.6; }
+  .success-ref { background: var(--teal-lt); border: 1px solid var(--teal); border-radius: 8px; padding: 12px 16px; margin: 20px 0; font-size: 13px; color: var(--navy); font-weight: 500; }
+  .success-steps { text-align: left; background: var(--off); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .success-steps h3 { font-size: 13px; color: var(--gray); margin-bottom: 10px; }
+  .success-step { display: flex; gap: 10px; font-size: 13px; color: var(--navy); margin-bottom: 8px; align-items: flex-start; }
+  .success-step-dot { width: 20px; height: 20px; background: var(--teal); border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .error-msg { font-size: 12px; color: var(--coral); margin-top: 4px; display: none; }
+  .field.has-error input, .field.has-error textarea { border-color: var(--coral); }
+  .field.has-error .error-msg { display: block; }
+  .error-banner { background: #FFF1F2; border: 1px solid var(--coral); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #9F1239; margin-top: 16px; display: none; }
+  .error-banner.active { display: block; }
+</style>
+</head>
+<body>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZl1d0xnpOK_eb3Kqmx-JwhHWpd98b0MzENsa8oQ7ehq1uv8gWYQ0x2nXuccjpf2xo/exec";
+</script>
+
+<div class="header">
+  <div class="header-logo">
+    <div class="header-dot">📦</div>
+    <span class="header-brand">Distribuidora · Productos Arcor</span>
+  </div>
+  <h1>Formulario de Reclamo</h1>
+  <p>Completá los datos y subí las fotos. Martin lo gestiona el mismo día.</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span id="progress-text">Paso 1 de 4</span>
+    <span id="progress-pct">25%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<div class="sending-overlay" id="sending-overlay">
+  <div class="spinner"></div>
+  <div class="sending-text">Enviando tu reclamo...</div>
+</div>
+
+<div class="container">
+  <div class="steps">
+    <div class="step-item"><div class="step-dot active" id="dot-1">1</div></div>
+    <div class="step-item"><div class="step-line" id="line-1"></div><div class="step-dot" id="dot-2">2</div></div>
+    <div class="step-item"><div class="step-line" id="line-2"></div><div class="step-dot" id="dot-3">3</div></div>
+    <div class="step-item"><div class="step-line" id="line-3"></div><div class="step-dot" id="dot-4">4</div></div>
+  </div>
+
+  <!-- PASO 1 -->
+  <div class="card active" id="step-1">
+    <div class="card-header">
+      <div class="card-icon" style="background:#CCFBF1">📋</div>
+      <div><div class="card-title">¿Qué tipo de problema tenés?</div><div class="card-sub">Seleccioná una opción para continuar</div></div>
+    </div>
+    <div class="tipo-grid">
+      <button class="tipo-btn" data-val="roto" onclick="selectTipo(this)">
+        <span class="tipo-emoji">📦</span>
+        <div><div class="tipo-label">Mercadería rota o dañada</div><div class="tipo-desc">Productos llegaron rotos, aplastados o en mal estado</div></div>
+      </button>
+      <button class="tipo-btn" data-val="faltante" onclick="selectTipo(this)">
+        <span class="tipo-emoji">🔍</span>
+        <div><div class="tipo-label">Faltante de mercadería</div><div class="tipo-desc">Recibí menos unidades de las que figuran en la boleta</div></div>
+      </button>
+      <button class="tipo-btn" data-val="precio" onclick="selectTipo(this)">
+        <span class="tipo-emoji">💲</span>
+        <div><div class="tipo-label">Diferencia de precio</div><div class="tipo-desc">El precio facturado no coincide con el acordado</div></div>
+      </button>
+    </div>
+    <p id="tipo-error" style="font-size:12px;color:#E11D48;margin-top:10px;display:none">Por favor seleccioná un tipo de reclamo.</p>
+    <div class="nav"><button class="btn-next" onclick="goNext(1)">Continuar →</button></div>
+  </div>
+
+  <!-- PASO 2 -->
+  <div class="card" id="step-2">
+    <div class="card-header">
+      <div class="card-icon" style="background:#EDE9FE">🏪</div>
+      <div><div class="card-title">Datos del comercio</div><div class="card-sub">Todo figura en tu boleta de compra</div></div>
+    </div>
+    <div class="field" id="f-nro">
+      <label>Número de cliente <span class="req">*</span><span class="hint">(está en la boleta)</span></label>
+      <input type="text" id="nro-cliente" placeholder="Ej: 001234" maxlength="20">
+      <div class="error-msg">Este campo es obligatorio.</div>
+    </div>
+    <div class="field" id="f-razon">
+      <label>Razón social <span class="req">*</span></label>
+      <input type="text" id="razon-social" placeholder="Nombre legal del comercio">
+      <div class="error-msg">Este campo es obligatorio.</div>
+    </div>
+    <div class="field" id="f-dir">
+      <label>Dirección <span class="req">*</span></label>
+      <input type="text" id="direccion" placeholder="Calle y número, localidad">
+      <div class="error-msg">Este campo es obligatorio.</div>
+    </div>
+    <div class="field" id="f-desc">
+      <label>Descripción del problema <span class="req">*</span></label>
+      <textarea id="descripcion" placeholder="Contanos qué pasó. Cuantos más detalles, más rápido lo resolvemos."></textarea>
+      <div class="error-msg">Este campo es obligatorio.</div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(2)">← Volver</button>
+      <button class="btn-next" onclick="goNext(2)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="card" id="step-3">
+    <div class="card-header">
+      <div class="card-icon" style="background:#FEF3C7">📸</div>
+      <div><div class="card-title">Subí las 2 fotos</div><div class="card-sub">Son necesarias para procesar el reclamo en el depósito</div></div>
+    </div>
+    <div class="field" id="f-foto1">
+      <label>Foto 1: Etiqueta de la caja <span class="req">*</span></label>
+      <div class="upload-area" id="area1">
+        <input type="file" accept="image/*" capture="environment" onchange="handleFile(this,'area1','name1',1)">
+        <div class="upload-icon">🏷️</div>
+        <div class="upload-label">Tocá para sacar foto o elegir archivo</div>
+        <div class="upload-sub">La etiqueta pegada en el lateral de la caja</div>
+        <div class="upload-name" id="name1"></div>
+      </div>
+      <div class="why-badge">Con esta foto el depósito revisa el consolidado y valida el reclamo.</div>
+      <div class="error-msg">Esta foto es obligatoria.</div>
+    </div>
+    <div class="field" id="f-foto2" style="margin-top:20px">
+      <label>Foto 2: Boleta de compra <span class="req">*</span></label>
+      <div class="upload-area" id="area2">
+        <input type="file" accept="image/*" capture="environment" onchange="handleFile(this,'area2','name2',2)">
+        <div class="upload-icon">🧾</div>
+        <div class="upload-label">Tocá para sacar foto o elegir archivo</div>
+        <div class="upload-sub">La boleta que recibiste con la entrega</div>
+        <div class="upload-name" id="name2"></div>
+      </div>
+      <div class="why-badge">La boleta permite cruzar cantidad y precio con los datos del sistema.</div>
+      <div class="error-msg">Esta foto es obligatoria.</div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(3)">← Volver</button>
+      <button class="btn-next" onclick="goNext(3)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- PASO 4 -->
+  <div class="card" id="step-4">
+    <div class="card-header">
+      <div class="card-icon" style="background:#DBEAFE">✅</div>
+      <div><div class="card-title">Confirmá tu reclamo</div><div class="card-sub">Revisá los datos antes de enviar</div></div>
+    </div>
+    <div id="resumen" style="background:var(--off);border-radius:10px;padding:16px;margin-bottom:8px;font-size:13px;"></div>
+    <div class="error-banner" id="error-banner">
+      ⚠️ Hubo un problema al enviar. Revisá tu conexión e intentá de nuevo.
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(4)">← Volver</button>
+      <button class="btn-submit" id="btn-enviar" onclick="submitForm()">📤 Enviar reclamo</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success" id="success">
+    <div class="success-icon">🎉</div>
+    <h2>¡Reclamo recibido!</h2>
+    <p>Martin ya recibió toda la información y la gestiona hoy mismo.</p>
+    <div class="success-ref" id="success-ref"></div>
+    <div class="success-steps">
+      <h3>¿QUÉ PASA AHORA?</h3>
+      <div class="success-step"><div class="success-step-dot">1</div><div>Martin recibe los datos y las fotos automáticamente en su mail.</div></div>
+      <div class="success-step"><div class="success-step-dot">2</div><div>Se genera la nota de crédito con la información que enviaste.</div></div>
+      <div class="success-step"><div class="success-step-dot">3</div><div>Te contactamos antes de las 24 hs para confirmar la resolución.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+let selectedTipo = '';
+let files = { foto1: null, foto2: null };
+const tipoLabels = { roto: 'Mercadería rota / dañada', faltante: 'Faltante de mercadería', precio: 'Diferencia de precio' };
+
+function selectTipo(btn) {
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedTipo = btn.dataset.val;
+  document.getElementById('tipo-error').style.display = 'none';
+}
+
+function handleFile(input, areaId, nameId, num) {
+  const file = input.files[0];
+  if (!file) return;
+  const area = document.getElementById(areaId);
+  const nameEl = document.getElementById(nameId);
+  area.classList.add('has-file');
+  nameEl.textContent = '✓ ' + file.name;
+  nameEl.style.display = 'block';
+  if (num === 1) files.foto1 = file;
+  if (num === 2) files.foto2 = file;
+  area.closest('.field').classList.remove('has-error');
+}
+
+function setProgress(step) {
+  const pct = Math.round((step / 4) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = 'Paso ' + step + ' de 4';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot-' + i);
+    dot.classList.remove('active', 'done');
+    if (i < step) dot.classList.add('done');
+    if (i === step) dot.classList.add('active');
+  }
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('line-' + i).classList.toggle('done', i < step);
+  }
+}
+
+function showCard(step) {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+  document.getElementById('success').classList.remove('active');
+  const card = document.getElementById('step-' + step);
+  if (card) card.classList.add('active');
+  setProgress(step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    if (!selectedTipo) { document.getElementById('tipo-error').style.display = 'block'; return false; }
+    return true;
+  }
+  if (step === 2) {
+    let ok = true;
+    [['nro-cliente','f-nro'],['razon-social','f-razon'],['direccion','f-dir'],['descripcion','f-desc']].forEach(([id,fid]) => {
+      const el = document.getElementById(id);
+      const f  = document.getElementById(fid);
+      if (!el.value.trim()) { f.classList.add('has-error'); ok = false; }
+      else f.classList.remove('has-error');
+    });
+    return ok;
+  }
+  if (step === 3) {
+    let ok = true;
+    if (!files.foto1) { document.getElementById('f-foto1').classList.add('has-error'); ok = false; }
+    else document.getElementById('f-foto1').classList.remove('has-error');
+    if (!files.foto2) { document.getElementById('f-foto2').classList.add('has-error'); ok = false; }
+    else document.getElementById('f-foto2').classList.remove('has-error');
+    return ok;
+  }
+  return true;
+}
+
+function goNext(step) {
+  if (!validateStep(step)) return;
+  if (step === 3) buildResumen();
+  currentStep = step + 1;
+  showCard(currentStep);
+}
+
+function goBack(step) {
+  currentStep = step - 1;
+  showCard(currentStep);
+}
+
+function buildResumen() {
+  const rows = [
+    ['Tipo de reclamo', tipoLabels[selectedTipo]],
+    ['N° de cliente',   document.getElementById('nro-cliente').value],
+    ['Razón social',    document.getElementById('razon-social').value],
+    ['Dirección',       document.getElementById('direccion').value],
+    ['Descripción',     document.getElementById('descripcion').value],
+    ['Foto etiqueta',   files.foto1 ? '✓ ' + files.foto1.name : '—'],
+    ['Foto boleta',     files.foto2 ? '✓ ' + files.foto2.name : '—'],
+  ];
+  document.getElementById('resumen').innerHTML = rows.map(r =>
+    `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--gray-lt);gap:12px">
+       <span style="color:var(--gray);font-weight:500;flex-shrink:0">${r[0]}</span>
+       <span style="color:var(--navy);text-align:right">${r[1]}</span>
+     </div>`
+  ).join('');
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload  = () => res(reader.result);
+    reader.onerror = () => rej(new Error('Error leyendo archivo'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitForm() {
+  const btn = document.getElementById('btn-enviar');
+  const errorBanner = document.getElementById('error-banner');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  errorBanner.classList.remove('active');
+  document.getElementById('sending-overlay').classList.add('active');
+
+  try {
+    const foto1b64 = files.foto1 ? await fileToBase64(files.foto1) : null;
+    const foto2b64 = files.foto2 ? await fileToBase64(files.foto2) : null;
+
+    const payload = {
+      tipo:           selectedTipo,
+      nroCliente:     document.getElementById('nro-cliente').value.trim(),
+      razonSocial:    document.getElementById('razon-social').value.trim(),
+      direccion:      document.getElementById('direccion').value.trim(),
+      descripcion:    document.getElementById('descripcion').value.trim(),
+      fotoEtiqueta:   files.foto1 ? files.foto1.name : null,
+      fotoBoleta:     files.foto2 ? files.foto2.name : null,
+      foto1Base64:    foto1b64,
+      foto2Base64:    foto2b64,
+      carpetaDrive:   "Reclamos_Arcor_Fotos",
+      hojaSheets:     "Registro de Reclamos",
+    };
+
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body:   JSON.stringify(payload),
+    });
+
+    const data = await resp.json();
+    document.getElementById('sending-overlay').classList.remove('active');
+
+    if (data.ok) {
+      document.getElementById('success-ref').innerHTML =
+        `Número de reclamo: <strong>${data.nroReclamo}</strong> · Tipo: ${tipoLabels[selectedTipo]}`;
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.querySelector('.steps').style.display = 'none';
+      document.getElementById('progress-wrap').style.display = 'none';
+      document.getElementById('success').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      throw new Error(data.error || 'Error desconocido');
+    }
+
+  } catch (err) {
+    document.getElementById('sending-overlay').classList.remove('active');
+    errorBanner.classList.add('active');
+    btn.disabled = false;
+    btn.textContent = '📤 Intentar de nuevo';
+    console.error(err);
+  }
+}
+
+setProgress(1);
+</script>
+</body>
+</html>
